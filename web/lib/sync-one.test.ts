@@ -74,7 +74,12 @@ const sql = {} as ReturnType<typeof import("./db").getDb>;
 
 // A fake Garmin client — findExistingActivity/upload/etc. are the mocked
 // package fns above, so this object only needs to exist.
-const fakeClient = { domain: "garmin.com", di_token: "x" } as unknown as GarminClient;
+const put = vi.fn(async () => ({}));
+const fakeClient = { domain: "garmin.com", di_token: "x", put } as unknown as GarminClient;
+const privatePut = (id: number) => [
+  `/activity-service/activity/${id}`,
+  { activityId: id, accessControlRuleDTO: { typeId: 2, typeKey: "private" } },
+];
 const garminClientFactory = vi.fn(async () => fakeClient);
 
 const WORKOUT = {
@@ -204,6 +209,7 @@ describe("dedup layer 2 — existing Garmin activity → match, NOT upload", () 
     expect(uploadFit).not.toHaveBeenCalled();
     // It DID rename/describe the existing activity and record a terminal row.
     expect(renameActivity).toHaveBeenCalledWith(fakeClient, 4242, "Push Day");
+    expect(put).toHaveBeenCalledWith(...privatePut(4242));
     expect(setDescription).toHaveBeenCalledTimes(1);
     expect(markSynced).toHaveBeenCalledTimes(1);
     // No fresh claim/upload was made.
@@ -225,6 +231,7 @@ describe("dedup layer 3 + live upload — fresh workout on the live path", () =>
     expect(claimPending).toHaveBeenCalledTimes(1);
     expect(uploadFit).toHaveBeenCalledTimes(1);
     expect(renameActivity).toHaveBeenCalledWith(fakeClient, 555, "Push Day");
+    expect(put).toHaveBeenCalledWith(...privatePut(555));
     expect(setDescription).toHaveBeenCalledTimes(1);
     expect(completePending).toHaveBeenCalledTimes(1);
   });

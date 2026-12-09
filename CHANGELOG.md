@@ -6,6 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- Every activity hevy2garmin writes to on Garmin is now set to **Only Me** (private) instead of inheriting your account's default visibility, which can be public. This is applied when the activity is renamed, in both the Python and the Next.js dashboards, so uploads, matched watch activities, merges and recovered pending syncs are all covered. Activities that were already synced are not touched until they are re-synced.
+
 ## [0.10.1] - 2026-08-30
 
 ### Fixed

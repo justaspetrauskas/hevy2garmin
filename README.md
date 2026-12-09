@@ -32,7 +32,7 @@ Hevy is great for tracking gym workouts but doesn't sync to Garmin. This tool br
 
 - **Maps 433+ Hevy exercises** to Garmin FIT SDK categories so bench press shows as bench press, not "Other"
 - **Generates proper FIT files** with exercise structure, sets, reps, weights, and timing
-- **Uploads to Garmin Connect** with the correct activity name and a detailed description
+- **Uploads to Garmin Connect** with the correct activity name and a detailed description, set to **Only Me** (private) so a workout never goes public by accident
 - **Estimates calories** using the Keytel formula (weight, age, VO2max, heart rate)
 - **Overlays heart rate data** from your Garmin watch onto workout charts with per-exercise segments
 - **Tracks synced workouts** so nothing gets duplicated

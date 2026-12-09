@@ -326,3 +326,19 @@ def test_list_workouts_returns_well_formed_list():
     client.client.request.return_value = resp
     with patch("hevy2garmin.garmin.time.sleep"):
         assert list_workouts(client) == [{"workoutId": 1}, {"workoutId": 2}]
+
+
+def test_rename_activity_forces_private():
+    """Every activity we rename is locked to "Only Me" (typeId 2), never left at the
+    account default, which may be public."""
+    from hevy2garmin.garmin import rename_activity
+    client = MagicMock()
+    with patch("hevy2garmin.garmin.time.sleep"):
+        rename_activity(client, 123, "Push Day")
+    client.set_activity_name.assert_called_once_with(123, "Push Day")
+    client.client.put.assert_called_once_with(
+        "connectapi",
+        "/activity-service/activity/123",
+        json={"activityId": 123, "accessControlRuleDTO": {"typeId": 2, "typeKey": "private"}},
+        api=True,
+    )

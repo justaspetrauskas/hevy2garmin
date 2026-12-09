@@ -101,13 +101,24 @@ export async function upload(
   return uploadFit(client, fit, workoutStart);
 }
 
-/** WRITE: rename a Garmin activity. Thin passthrough to renameActivity. */
+/** Garmin visibility rule "Only Me" (1 public/Everyone, 2 private, 3 subscribers/Connections). */
+const PRIVATE_ACCESS = { typeId: 2, typeKey: "private" };
+
+/**
+ * WRITE: rename a Garmin activity and lock it to "Only Me". Every activity the
+ * sync writes to is renamed (upload, match, recovery), so privacy is forced here
+ * in one place rather than inheriting the account default (possibly public).
+ */
 export async function rename(
   client: GarminClient,
   activityId: number,
   name: string,
 ): Promise<void> {
-  return renameActivity(client, activityId, name);
+  await renameActivity(client, activityId, name);
+  await client.put(`/activity-service/activity/${activityId}`, {
+    activityId,
+    accessControlRuleDTO: PRIVATE_ACCESS,
+  });
 }
 
 /** WRITE: set a Garmin activity's description. Thin passthrough to setDescription. */

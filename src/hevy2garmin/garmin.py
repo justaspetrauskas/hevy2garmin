@@ -263,10 +263,27 @@ def find_activity_by_start_time(
     return None
 
 
+# Garmin's visibility rule for an activity: 1 public ("Everyone"), 2 private
+# ("Only Me"), 3 subscribers ("Connections"). Uploads otherwise inherit the
+# account default, which may be public.
+PRIVATE_ACCESS = {"typeId": 2, "typeKey": "private"}
+
+
 def rename_activity(client: Garmin, activity_id: int, name: str) -> None:
-    """Rename a Garmin activity."""
+    """Rename a Garmin activity and lock it to "Only Me".
+
+    Every activity hevy2garmin writes to (upload, match, merge, recovery) is
+    renamed, so forcing privacy here covers them all in one place.
+    """
     _limiter.call(client.set_activity_name, activity_id, name)
-    logger.info("  Renamed activity %s to '%s'", activity_id, name)
+    _limiter.call(
+        client.client.put,
+        "connectapi",
+        f"/activity-service/activity/{activity_id}",
+        json={"activityId": activity_id, "accessControlRuleDTO": PRIVATE_ACCESS},
+        api=True,
+    )
+    logger.info("  Renamed activity %s to '%s' (private)", activity_id, name)
 
 
 def set_description(client: Garmin, activity_id: int, description: str) -> None:
